@@ -165,7 +165,7 @@ class ModelRouter:
         return parsed, res
 
     def _call_provider(self, provider: str, model: str, system_prompt: str, user_prompt: str) -> tuple[str, int, int]:
-        timeout = httpx.Timeout(30.0)
+        timeout = httpx.Timeout(90.0)
         if provider == "gemini":
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={settings.gemini_api_key}"
             payload = {

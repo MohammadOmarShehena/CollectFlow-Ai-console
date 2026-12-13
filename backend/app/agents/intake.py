@@ -17,10 +17,10 @@ Rules:
 3. Challenge vague solutions ("we need AI") or unverified assumptions ("after 7 PM is a bug") respectfully.
 4. Keep questions surgical (1-2 high-value questions max per turn).
 5. Decide next_action dynamically:
-   - "investigate_silently" if logs/DB/code can verify a reported bug/behavior immediately.
-   - "challenge_assumption" or "ask_clarification" if critical business context is missing.
-   - "proceed_bug" if enough bug context is gathered.
-   - "proceed_prd" if enough product problem context is gathered to draft/update a PRD.
+   - "investigate_silently": REQUIRED on initial technical/ops/bug/block reports (e.g., dashboard mismatch, dialer 7 PM block, WhatsApp delivery failure, report export errors) if no investigation has run yet — inspect logs/DB/code BEFORE asking the user or creating a ticket.
+   - "challenge_assumption" or "ask_clarification": Use for vague feature/productivity requests ("We need AI to improve productivity") where business bottleneck or target KPI is missing.
+   - "proceed_bug": Use when sufficient bug context is gathered and follow-up investigation should proceed.
+   - "proceed_prd": Use when enough product problem context is gathered to draft or update a PRD (including stakeholder updates on an existing PRD).
 """
 
 
