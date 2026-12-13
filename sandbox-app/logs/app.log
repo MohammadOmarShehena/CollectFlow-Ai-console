@@ -1,0 +1,8 @@
+2026-12-12T09:30:11Z INFO collections_service tenant=finserve_a branch=BLR-NORTH msg="Summary requested" total_collected_inr=155000.0
+2026-12-12T11:10:04Z WARN collections_service tenant=finserve_a branch=BLR-NORTH msg="Reconciliation mismatch detected" dashboard_total=155000.0 settled_ledger_total=130000.0 delta=25000.0
+2026-12-12T14:05:22Z WARN collections_service tenant=finserve_a branch=ALL msg="Reconciliation mismatch detected" dashboard_total=365000.0 settled_ledger_total=320000.0 delta=45000.0
+2026-12-12T16:12:00Z WARN whatsapp_service customer_id=CUST-118 msg="Delivery failed" reason=CUSTOMER_OPTED_OUT
+2026-12-12T16:15:40Z WARN whatsapp_service customer_id=CUST-125 msg="Delivery failed" reason=TEMPLATE_EXPIRED_24H
+2026-12-12T19:15:02Z INFO dialer_service customer_id=CUST-402 agent_id=AGT-02 local_hour=19 status=blocked_compliance code=BLOCKED_COMPLIANCE_DND_WINDOW policy=POLICY-TRAI-07
+2026-12-12T20:05:19Z INFO dialer_service customer_id=CUST-405 agent_id=AGT-03 local_hour=20 status=blocked_compliance code=BLOCKED_COMPLIANCE_DND_WINDOW policy=POLICY-TRAI-07
+2026-12-12T21:00:05Z ERROR reports_service tenant=finserve_b msg="Settlement export checksum mismatch or cross-tenant cache hit" expected_net=144275.00 actual_net=145000.00
