@@ -2,33 +2,51 @@ import { useEffect, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
-  Bot,
   BookOpen,
   CheckCircle2,
-  FlaskConical,
+  FileText,
   GitPullRequest,
+  Inbox,
   Lock,
-  MessageSquare,
+  Moon,
   Play,
   RefreshCw,
+  Send,
   ShieldAlert,
-  Wrench,
+  Sparkles,
+  Sun,
 } from 'lucide-react';
 import { apiFetch, PERSONAS, Persona } from './api';
 
-type TabKey = 'chat' | 'brain' | 'prd' | 'engineering' | 'knowledge';
+type TabKey = 'inbox' | 'brain' | 'specs' | 'sandbox' | 'knowledge';
 
-const QUICK_SCENARIOS = [
-  { label: 'S1: Dashboard Bug', text: 'The collection dashboard is showing incorrect numbers.' },
-  { label: 'S2: AI Productivity', text: 'We need AI to improve agent productivity.' },
-  { label: 'S3: 7 PM Call Block', text: 'The system is not allowing agents to call customers after 7 PM. Please fix this.' },
-  { label: 'S4: Retry Policy PRD', text: 'We need configurable auto-dialer retry rules: 2 hour cooldown and max 3 attempts per day.' },
-  { label: 'S5: Report Export Bug', text: 'Settlement report export totals and tenant cache have errors.' },
-  { label: 'Ops: WhatsApp Failing', text: 'Customers are not receiving WhatsApp messages.' },
+const ICON_PROPS = { size: 18, strokeWidth: 1.75 };
+
+const SAMPLE_SCENARIOS = [
+  { label: 'Collection bug', text: 'The collection dashboard is showing incorrect numbers.' },
+  { label: 'AI productivity', text: 'We need AI to improve agent productivity.' },
+  { label: '7 PM dialer block', text: 'The system is not allowing agents to call customers after 7 PM. Please fix this.' },
+  { label: 'Retry policy PRD', text: 'We need configurable auto-dialer retry rules: 2 hour cooldown and max 3 attempts per day.' },
+  { label: 'Report export bug', text: 'Settlement report export totals and tenant cache have errors.' },
+  { label: 'WhatsApp issue', text: 'Customers are not receiving WhatsApp messages.' },
 ];
 
+function statusPillClass(status: string): string {
+  if (['closed', 'approved', 'approved_merged', 'resolved', 'locked', 'active'].includes(status)) {
+    return 'pill pill-success';
+  }
+  if (['escalated', 'conflict_paused', 'conflicted', 'rejected', 'blocked', 'reopened'].includes(status)) {
+    return 'pill pill-danger';
+  }
+  if (['pr_review', 'awaiting_approval', 'awaiting_user', 'open_review', 'deprecated'].includes(status)) {
+    return 'pill pill-warning';
+  }
+  return 'pill';
+}
+
 export default function App() {
-  const [tab, setTab] = useState<TabKey>('chat');
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [tab, setTab] = useState<TabKey>('inbox');
   const [persona, setPersona] = useState<Persona>(PERSONAS[0]);
   const [cases, setCases] = useState<any[]>([]);
   const [selectedCaseId, setSelectedCaseId] = useState<number | null>(null);
@@ -48,6 +66,10 @@ export default function App() {
   const [kbSearch, setKbSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   async function refreshAll(caseIdToLoad = selectedCaseId) {
     try {
@@ -202,7 +224,7 @@ export default function App() {
         method: 'POST',
         body: JSON.stringify({
           decision: 'approve',
-          notes: 'Approved via PRD Studio',
+          notes: 'Approved via Specs Console',
           actor_id: persona.id,
           actor_role: persona.role,
         }),
@@ -216,9 +238,9 @@ export default function App() {
   }
 
   async function handlePrReview(prId: number, decision: 'approve_merge' | 'reject') {
-    let feedback = 'Looks good and tests pass';
+    let feedback = 'Verified diff and passing pytest results';
     if (decision === 'reject') {
-      feedback = window.prompt('Provide rejection reason (stored as Continuous Learning lesson):') || 'Patch needs rework';
+      feedback = window.prompt('Provide rejection reason (recorded for Continuous Learning):') || 'Needs rework';
     }
     setBusy(true);
     setError(null);
@@ -238,7 +260,7 @@ export default function App() {
   async function handleValidateResolution(confirmed: boolean) {
     if (!selectedCaseId) return;
     const feedback = confirmed
-      ? 'Verified resolved in production workflow.'
+      ? 'Verified resolved in CollectFlow workflow.'
       : window.prompt('Describe what is still failing so the agent reopens and learns:') || 'Issue persists';
     setBusy(true);
     setError(null);
@@ -274,17 +296,28 @@ export default function App() {
   }
 
   const activeCase = detail?.case;
+  const openConflictCount = (prdData?.conflicts || []).filter((c: any) => c.resolution_status === 'open').length;
+  const openPrCount = prs.filter((p) => p.status === 'open_review').length;
 
   return (
     <div className="app-shell">
       <header className="topbar">
-        <div className="brand">
-          <Bot size={20} color="#5b8cff" />
-          <span>CollectFlow Autonomous AI Product &amp; Engineering Platform</span>
+        <div className="brand-block">
+          <div className="brand-mark" aria-hidden="true">
+            <Sparkles {...ICON_PROPS} />
+          </div>
+          <div>
+            <div className="brand-title">CollectFlow AI Console</div>
+            <div className="brand-subtitle">Autonomous Product &amp; Engineering Agent</div>
+          </div>
         </div>
-        <div className="row">
-          <span className="small">Active Persona (RBAC):</span>
+
+        <div className="topbar-controls">
+          <label htmlFor="persona-select" className="meta-text">
+            Persona
+          </label>
           <select
+            id="persona-select"
             value={persona.id}
             onChange={(e) => {
               const p = PERSONAS.find((x) => x.id === e.target.value);
@@ -293,115 +326,176 @@ export default function App() {
           >
             {PERSONAS.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.label} — [{p.role}]
+                {p.label} · {p.role}
               </option>
             ))}
           </select>
-          <button className="btn" onClick={handleOwnershipSweep} disabled={busy}>
-            <RefreshCw size={14} /> Run Ownership Sweep
+
+          <button className="btn btn-tonal" onClick={handleOwnershipSweep} disabled={busy}>
+            <RefreshCw {...ICON_PROPS} /> Follow-up sweep
+          </button>
+
+          <button
+            className="icon-btn"
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
+          >
+            {theme === 'light' ? <Moon {...ICON_PROPS} /> : <Sun {...ICON_PROPS} />}
           </button>
         </div>
       </header>
 
-      <nav className="tabs">
-        <button className={`tab-btn ${tab === 'chat' ? 'active' : ''}`} onClick={() => setTab('chat')}>
-          <MessageSquare size={15} /> Intake &amp; Threads
-        </button>
-        <button className={`tab-btn ${tab === 'brain' ? 'active' : ''}`} onClick={() => setTab('brain')}>
-          <Activity size={15} /> Case Brain &amp; Audit
-        </button>
-        <button className={`tab-btn ${tab === 'prd' ? 'active' : ''}`} onClick={() => setTab('prd')}>
-          <Lock size={15} /> PRD Studio &amp; Conflicts
-        </button>
-        <button className={`tab-btn ${tab === 'engineering' ? 'active' : ''}`} onClick={() => setTab('engineering')}>
-          <GitPullRequest size={15} /> Engineering Sandbox &amp; PRs
-        </button>
-        <button className={`tab-btn ${tab === 'knowledge' ? 'active' : ''}`} onClick={() => setTab('knowledge')}>
-          <FlaskConical size={15} /> Knowledge, Learning &amp; Evals
-        </button>
-      </nav>
+      <div className="tabbar-wrapper">
+        <nav className="tabbar" aria-label="Primary sections">
+          <button className={`tab-item ${tab === 'inbox' ? 'active' : ''}`} onClick={() => setTab('inbox')}>
+            <Inbox {...ICON_PROPS} />
+            <span>Inbox</span>
+          </button>
+          <button className={`tab-item ${tab === 'brain' ? 'active' : ''}`} onClick={() => setTab('brain')}>
+            <Activity {...ICON_PROPS} />
+            <span>Brain</span>
+          </button>
+          <button className={`tab-item ${tab === 'specs' ? 'active' : ''}`} onClick={() => setTab('specs')}>
+            <FileText {...ICON_PROPS} />
+            <span>Specs</span>
+            {openConflictCount > 0 && <span className="tab-badge">{openConflictCount}</span>}
+          </button>
+          <button className={`tab-item ${tab === 'sandbox' ? 'active' : ''}`} onClick={() => setTab('sandbox')}>
+            <GitPullRequest {...ICON_PROPS} />
+            <span>Sandbox</span>
+            {openPrCount > 0 && <span className="tab-badge">{openPrCount}</span>}
+          </button>
+          <button className={`tab-item ${tab === 'knowledge' ? 'active' : ''}`} onClick={() => setTab('knowledge')}>
+            <BookOpen {...ICON_PROPS} />
+            <span>Knowledge</span>
+          </button>
+        </nav>
+      </div>
 
       <div className="workspace">
         <aside className="sidebar">
-          <div className="between">
-            <strong style={{ fontSize: 13 }}>Cases ({cases.length})</strong>
-            <button className="btn" onClick={() => refreshAll(selectedCaseId)}>Refresh</button>
+          <div className="sidebar-header">
+            <h2 className="section-heading">Cases ({cases.length})</h2>
+            <button className="btn btn-tonal" onClick={() => refreshAll(selectedCaseId)}>
+              Refresh
+            </button>
           </div>
-          {cases.map((c) => (
-            <div
-              key={c.id}
-              className={`case-item ${c.id === selectedCaseId ? 'selected' : ''}`}
-              onClick={() => refreshAll(c.id)}
-            >
-              <div className="between">
-                <strong style={{ fontSize: 12 }}>{c.case_key}</strong>
-                <span className={`badge ${c.status === 'escalated' || c.status === 'conflict_paused' ? 'bug' : c.status === 'closed' ? 'ok' : 'info'}`}>
-                  {c.status}
-                </span>
-              </div>
-              <div style={{ fontSize: 13 }}>{c.title}</div>
-              <div className="between small">
-                <span>{c.current_category}</span>
-                <span>{Math.round((c.classification_confidence || 0) * 100)}%</span>
-              </div>
-            </div>
-          ))}
+
+          <div className="case-list">
+            {cases.length === 0 && (
+              <div className="empty-state">No cases yet. Submit an issue or pick a sample scenario.</div>
+            )}
+            {cases.map((c) => (
+              <button
+                key={c.id}
+                className={`case-row ${c.id === selectedCaseId ? 'selected' : ''}`}
+                onClick={() => refreshAll(c.id)}
+              >
+                <div className="between" style={{ width: '100%' }}>
+                  <span style={{ fontSize: 12, fontWeight: 600 }}>{c.case_key}</span>
+                  <span className={statusPillClass(c.status)}>{c.status}</span>
+                </div>
+                <div className="case-row-title">{c.title}</div>
+                <div className="between meta-text" style={{ width: '100%' }}>
+                  <span>{c.current_category}</span>
+                  <span>{Math.round((c.classification_confidence || 0) * 100)}%</span>
+                </div>
+              </button>
+            ))}
+          </div>
         </aside>
 
         <main className="main-pane">
-          {error && <div className="error-banner">{error}</div>}
+          {error && (
+            <div className="alert-banner" role="alert">
+              <AlertTriangle {...ICON_PROPS} />
+              <span>{error}</span>
+            </div>
+          )}
 
-          {tab === 'chat' && (
+          {tab === 'inbox' && (
             <>
-              <div className="card">
-                <h3>Report a New Issue or Requirement</h3>
-                <div className="row" style={{ marginBottom: 10 }}>
-                  {QUICK_SCENARIOS.map((sc) => (
-                    <button key={sc.label} className="btn" disabled={busy} onClick={() => handleCreateCase(sc.text)}>
-                      <Play size={12} /> {sc.label}
-                    </button>
-                  ))}
+              <section className="surface-card">
+                <div className="card-title-row">
+                  <div>
+                    <h3 className="card-title">Report an issue or product need</h3>
+                    <p className="card-subtitle">
+                      Describe the problem in plain language. The agent investigates telemetry before asking follow-ups.
+                    </p>
+                  </div>
                 </div>
-                <div className="row">
-                  <textarea
-                    rows={2}
-                    placeholder="Describe any problem in natural language..."
-                    value={newCaseInput}
-                    onChange={(e) => setNewCaseInput(e.target.value)}
-                  />
-                  <button className="btn primary" disabled={busy || !newCaseInput.trim()} onClick={() => handleCreateCase(newCaseInput)}>
-                    Submit Case as {persona.id}
+
+                <textarea
+                  rows={2}
+                  placeholder="e.g., The collection dashboard is showing incorrect numbers..."
+                  value={newCaseInput}
+                  onChange={(e) => setNewCaseInput(e.target.value)}
+                />
+
+                <div className="between" style={{ marginTop: 12 }}>
+                  <details className="disclosure" style={{ marginTop: 0 }}>
+                    <summary>Try mandatory scenario examples</summary>
+                    <div className="preset-grid" style={{ marginTop: 8 }}>
+                      {SAMPLE_SCENARIOS.map((sc) => (
+                        <button
+                          key={sc.label}
+                          className="btn btn-tonal"
+                          disabled={busy}
+                          onClick={() => handleCreateCase(sc.text)}
+                        >
+                          <Play {...ICON_PROPS} /> {sc.label}
+                        </button>
+                      ))}
+                    </div>
+                  </details>
+
+                  <button
+                    className="btn btn-primary"
+                    disabled={busy || !newCaseInput.trim()}
+                    onClick={() => handleCreateCase(newCaseInput)}
+                  >
+                    <Send {...ICON_PROPS} /> Submit case
                   </button>
                 </div>
-              </div>
+              </section>
 
-              {activeCase && (
-                <div className="card">
-                  <div className="between" style={{ marginBottom: 12 }}>
+              {activeCase ? (
+                <section className="surface-card">
+                  <div className="card-title-row">
                     <div>
-                      <strong style={{ fontSize: 16 }}>{activeCase.case_key}: {activeCase.title}</strong>
-                      <div className="row" style={{ marginTop: 6 }}>
-                        <span className="badge info">Category: {activeCase.current_category}</span>
-                        <span className="badge purple">Status: {activeCase.status}</span>
-                        <span className="badge">Tokens: {activeCase.tokens_used}</span>
-                        <span className="badge">Cost: ${activeCase.cost_usd}</span>
+                      <h3 className="card-title">
+                        {activeCase.case_key} · {activeCase.title}
+                      </h3>
+                      <div className="row" style={{ marginTop: 8 }}>
+                        <span className={statusPillClass(activeCase.status)}>{activeCase.status}</span>
+                        <span className="pill">{activeCase.current_category}</span>
+                        <span className="pill">{activeCase.tokens_used} tokens</span>
+                        <span className="pill">${activeCase.cost_usd}</span>
                       </div>
                     </div>
+
                     <div className="row">
-                      <button className="btn success" disabled={busy} onClick={() => handleValidateResolution(true)}>
-                        <CheckCircle2 size={14} /> Confirm Resolved
+                      <button className="btn" disabled={busy} onClick={() => handleValidateResolution(true)}>
+                        <CheckCircle2 {...ICON_PROPS} /> Confirm resolved
                       </button>
-                      <button className="btn danger" disabled={busy} onClick={() => handleValidateResolution(false)}>
-                        <AlertTriangle size={14} /> Reopen (Unsuccessful)
+                      <button
+                        className="btn btn-danger-outline"
+                        disabled={busy}
+                        onClick={() => handleValidateResolution(false)}
+                      >
+                        <AlertTriangle {...ICON_PROPS} /> Reopen
                       </button>
                     </div>
                   </div>
 
-                  <div>
+                  <div className="thread-stream">
                     {(detail?.messages || []).map((m: any) => (
-                      <div key={m.id} className={`msg ${m.sender_type === 'user' ? 'user' : 'agent'}`}>
-                        <div className="between small" style={{ marginBottom: 4 }}>
-                          <strong>{m.sender_id} ({m.sender_role})</strong>
+                      <div key={m.id} className={`bubble ${m.sender_type === 'user' ? 'bubble-user' : 'bubble-agent'}`}>
+                        <div className="bubble-meta">
+                          <strong>
+                            {m.sender_id} · {m.sender_role}
+                          </strong>
                           <span>Thread #{m.thread_id}</span>
                         </div>
                         {m.content}
@@ -409,15 +503,20 @@ export default function App() {
                     ))}
                   </div>
 
-                  <div style={{ marginTop: 12 }}>
-                    <div className="row" style={{ marginBottom: 8 }}>
-                      <span className="small">Thread Topic:</span>
+                  <div className="subgroup">
+                    <div className="row" style={{ marginBottom: 10 }}>
+                      <label htmlFor="thread-topic" className="meta-text">
+                        Thread topic
+                      </label>
                       <input
+                        id="thread-topic"
                         value={threadTopic}
                         onChange={(e) => setThreadTopic(e.target.value)}
                         style={{ width: 200 }}
                       />
-                      <span className="small">(Switch persona above to simulate multi-stakeholder conflict!)</span>
+                      <span className="meta-text">
+                        Switch Persona above to simulate multi-stakeholder threads
+                      </span>
                     </div>
                     <textarea
                       rows={2}
@@ -425,267 +524,465 @@ export default function App() {
                       value={replyInput}
                       onChange={(e) => setReplyInput(e.target.value)}
                     />
-                    <div style={{ marginTop: 8 }}>
-                      <button className="btn primary" disabled={busy || !replyInput.trim()} onClick={handleSendReply}>
-                        Send Message
+                    <div className="row" style={{ justifyContent: 'flex-end', marginTop: 10 }}>
+                      <button
+                        className="btn btn-primary"
+                        disabled={busy || !replyInput.trim()}
+                        onClick={handleSendReply}
+                      >
+                        <Send {...ICON_PROPS} /> Send message
                       </button>
                     </div>
                   </div>
-                </div>
+                </section>
+              ) : (
+                <section className="surface-card empty-state">
+                  Select a case from the sidebar or submit a new issue above to inspect the agent workflow.
+                </section>
               )}
             </>
           )}
 
-          {tab === 'brain' && activeCase && (
-            <div className="grid-2">
-              <div className="card">
-                <h3>Case Belief State (Dynamic Memory)</h3>
-                <p className="small">Known Facts</p>
-                <ul>{(activeCase.belief_state?.known_facts || []).map((f: string, i: number) => <li key={i}>{f}</li>)}</ul>
-                <p className="small">Open Unknowns</p>
-                <ul>{(activeCase.belief_state?.open_unknowns || []).map((u: string, i: number) => <li key={i}>{u}</li>)}</ul>
-                <p className="small">Assumptions Challenged</p>
-                <ul>{(activeCase.belief_state?.assumptions_detected || []).map((a: string, i: number) => <li key={i}>{a}</li>)}</ul>
-              </div>
-
-              <div className="card">
-                <h3>Classification Revision History</h3>
-                {(detail?.classification_revisions || []).map((r: any) => (
-                  <div key={r.id} className="msg agent">
-                    <div className="between">
-                      <span className="badge info">{r.category} ({Math.round(r.confidence * 100)}%)</span>
-                      <span className="small">via {r.triggered_by}</span>
-                    </div>
-                    <div style={{ marginTop: 6 }}>{r.reasoning}</div>
-                    <div className="small" style={{ marginTop: 4 }}>Evidence: {(r.evidence_refs || []).join(', ')}</div>
+          {tab === 'brain' && (
+            activeCase ? (
+              <div className="grid-2">
+                <section className="surface-card">
+                  <div className="card-title-row">
+                    <h3 className="card-title">Case belief state</h3>
                   </div>
-                ))}
-              </div>
-
-              <div className="card">
-                <h3>Immutable Audit Log</h3>
-                {(detail?.audit_events || []).map((a: any) => (
-                  <div key={a.id} className="msg agent">
-                    <div className="between small">
-                      <strong>{a.event_type}</strong>
-                      <span>{a.actor_id} ({a.actor_role})</span>
-                    </div>
-                    <div>{a.summary}</div>
+                  <div className="subgroup">
+                    <div className="section-heading" style={{ marginBottom: 6 }}>Known facts</div>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {(activeCase.belief_state?.known_facts || []).map((f: string, i: number) => (
+                        <li key={i}>{f}</li>
+                      ))}
+                    </ul>
                   </div>
-                ))}
-              </div>
-
-              <div className="card">
-                <h3>LLM Telemetry &amp; Cost Awareness</h3>
-                {(detail?.telemetry_spans || []).map((s: any) => (
-                  <div key={s.id} className="msg agent">
-                    <div className="between">
-                      <strong>{s.operation}</strong>
-                      <span className="badge">{s.provider} / {s.tier}</span>
-                    </div>
-                    <div className="small">Model: {s.model} | In: {s.input_tokens} | Out: {s.output_tokens} | Cost: ${s.cost_usd} | {s.latency_ms}ms</div>
+                  <div className="subgroup">
+                    <div className="section-heading" style={{ marginBottom: 6 }}>Open unknowns</div>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {(activeCase.belief_state?.open_unknowns || []).length === 0 ? (
+                        <li className="meta-text">None remaining</li>
+                      ) : (
+                        (activeCase.belief_state?.open_unknowns || []).map((u: string, i: number) => (
+                          <li key={i}>{u}</li>
+                        ))
+                      )}
+                    </ul>
                   </div>
-                ))}
+                  <div className="subgroup">
+                    <div className="section-heading" style={{ marginBottom: 6 }}>Assumptions challenged</div>
+                    <ul style={{ margin: 0, paddingLeft: 18 }}>
+                      {(activeCase.belief_state?.assumptions_detected || []).length === 0 ? (
+                        <li className="meta-text">No unverified assumptions flagged</li>
+                      ) : (
+                        (activeCase.belief_state?.assumptions_detected || []).map((a: string, i: number) => (
+                          <li key={i}>{a}</li>
+                        ))
+                      )}
+                    </ul>
+                  </div>
+                </section>
+
+                <section className="surface-card">
+                  <div className="card-title-row">
+                    <h3 className="card-title">Classification revisions</h3>
+                  </div>
+                  <div className="divider-list">
+                    {(detail?.classification_revisions || []).map((r: any) => (
+                      <div key={r.id} className="divider-row">
+                        <div className="between">
+                          <span className="pill">{r.category} · {Math.round(r.confidence * 100)}%</span>
+                          <span className="meta-text">via {r.triggered_by}</span>
+                        </div>
+                        <div style={{ marginTop: 6 }}>{r.reasoning}</div>
+                        <div className="meta-text" style={{ marginTop: 4 }}>
+                          Evidence: {(r.evidence_refs || []).join(', ')}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="surface-card">
+                  <div className="card-title-row">
+                    <h3 className="card-title">Immutable audit trail</h3>
+                  </div>
+                  <div className="divider-list">
+                    {(detail?.audit_events || []).map((a: any) => (
+                      <div key={a.id} className="divider-row">
+                        <div className="between meta-text">
+                          <strong>{a.event_type}</strong>
+                          <span>{a.actor_id} ({a.actor_role})</span>
+                        </div>
+                        <div style={{ marginTop: 4 }}>{a.summary}</div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="surface-card">
+                  <div className="card-title-row">
+                    <h3 className="card-title">Model telemetry and cost</h3>
+                  </div>
+                  <div className="divider-list">
+                    {(detail?.telemetry_spans || []).map((s: any) => (
+                      <div key={s.id} className="divider-row">
+                        <div className="between">
+                          <strong>{s.operation}</strong>
+                          <span className="pill">{s.provider} · {s.tier}</span>
+                        </div>
+                        <div className="meta-text" style={{ marginTop: 4 }}>
+                          {s.model} · {s.input_tokens} in / {s.output_tokens} out · ${s.cost_usd} · {s.latency_ms} ms
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
               </div>
-            </div>
+            ) : (
+              <section className="surface-card empty-state">
+                Select or create a case in Inbox to inspect its reasoning trace, belief state, and telemetry.
+              </section>
+            )
           )}
 
-          {tab === 'prd' && (
-            <div className="card">
-              <h3>Claim-Locked PRD Studio &amp; Conflict Arbitration</h3>
+          {tab === 'specs' && (
+            <section className="surface-card">
+              <div className="card-title-row">
+                <div>
+                  <h3 className="card-title">Claim-locked PRD studio</h3>
+                  <p className="card-subtitle">
+                    Agreed requirements are protected at the claim level so conflicting inputs never overwrite decisions silently.
+                  </p>
+                </div>
+                {prdData?.prd && (
+                  <button
+                    className="btn btn-primary"
+                    disabled={busy || prdData.prd.status === 'conflict_paused' || prdData.prd.status === 'approved'}
+                    onClick={() => handleApprovePrd(prdData.prd.id)}
+                  >
+                    Approve PRD &amp; create tickets
+                  </button>
+                )}
+              </div>
+
               {!prdData?.prd ? (
-                <p className="small">No PRD generated for this case yet. Try Scenario 2 or Scenario 4!</p>
+                <div className="empty-state">
+                  No product requirement document exists for this case yet. Try “AI productivity” or “Retry policy PRD” in Inbox.
+                </div>
               ) : (
                 <>
-                  <div className="between" style={{ marginBottom: 12 }}>
-                    <div>
-                      <strong>{prdData.prd.title}</strong> <span className="badge info">v{prdData.prd.version}</span>{' '}
-                      <span className={`badge ${prdData.prd.status === 'conflict_paused' ? 'bug' : 'ok'}`}>{prdData.prd.status}</span>
-                      <div className="small" style={{ marginTop: 4 }}>{prdData.prd.summary}</div>
+                  <div className="subgroup">
+                    <div className="between">
+                      <strong>{prdData.prd.title}</strong>
+                      <div className="row">
+                        <span className="pill">v{prdData.prd.version}</span>
+                        <span className={statusPillClass(prdData.prd.status)}>{prdData.prd.status}</span>
+                      </div>
                     </div>
-                    <button
-                      className="btn success"
-                      disabled={busy || prdData.prd.status === 'conflict_paused' || prdData.prd.status === 'approved'}
-                      onClick={() => handleApprovePrd(prdData.prd.id)}
-                    >
-                      Approve PRD &amp; Spawn Engineering Tickets
-                    </button>
+                    <p className="card-subtitle">{prdData.prd.summary}</p>
                   </div>
 
                   {(prdData.conflicts || []).map((cf: any) => (
-                    <div key={cf.id} className="card" style={{ borderColor: cf.resolution_status === 'open' ? '#ef4444' : '#22c55e', marginBottom: 12 }}>
-                      <h4><ShieldAlert size={16} color="#ef4444" /> Stakeholder Conflict #{cf.id} [{cf.resolution_status}]</h4>
-                      <div><strong>Incoming ({cf.incoming_stakeholder_id}):</strong> {cf.incoming_statement}</div>
-                      <div className="small" style={{ marginTop: 4 }}>{cf.conflict_reason}</div>
-                      {cf.policy_impact && <div className="badge bug" style={{ marginTop: 6 }}>{cf.policy_impact}</div>}
+                    <div
+                      key={cf.id}
+                      className="subgroup"
+                      style={{
+                        marginTop: 14,
+                        background: cf.resolution_status === 'open' ? 'var(--color-danger-bg)' : 'var(--color-success-bg)',
+                      }}
+                    >
+                      <div className="between">
+                        <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <ShieldAlert {...ICON_PROPS} /> Stakeholder conflict #{cf.id}
+                        </strong>
+                        <span className={statusPillClass(cf.resolution_status === 'open' ? 'conflicted' : 'resolved')}>
+                          {cf.resolution_status}
+                        </span>
+                      </div>
+                      <div style={{ marginTop: 8 }}>
+                        <strong>Incoming ({cf.incoming_stakeholder_id}):</strong> {cf.incoming_statement}
+                      </div>
+                      <div className="meta-text" style={{ marginTop: 4 }}>{cf.conflict_reason}</div>
+                      {cf.policy_impact && (
+                        <div className="pill pill-danger" style={{ marginTop: 8 }}>{cf.policy_impact}</div>
+                      )}
                       {cf.resolution_status === 'open' && (
-                        <div className="row" style={{ marginTop: 10 }}>
-                          <button className="btn primary" disabled={busy} onClick={() => handleArbitrateConflict(cf.id, 'keep_existing')}>
-                            Keep Existing Locked Claim
+                        <div className="row" style={{ marginTop: 12 }}>
+                          <button
+                            className="btn btn-primary"
+                            disabled={busy}
+                            onClick={() => handleArbitrateConflict(cf.id, 'keep_existing')}
+                          >
+                            Keep locked claim
                           </button>
-                          <button className="btn danger" disabled={busy} onClick={() => handleArbitrateConflict(cf.id, 'replace')}>
-                            Replace with Incoming
+                          <button
+                            className="btn"
+                            disabled={busy}
+                            onClick={() => handleArbitrateConflict(cf.id, 'merge')}
+                          >
+                            Merge compromise
                           </button>
-                          <button className="btn" disabled={busy} onClick={() => handleArbitrateConflict(cf.id, 'merge')}>
-                            Merge Custom Compromise
+                          <button
+                            className="btn btn-danger-outline"
+                            disabled={busy}
+                            onClick={() => handleArbitrateConflict(cf.id, 'replace')}
+                          >
+                            Replace existing
                           </button>
                         </div>
                       )}
                     </div>
                   ))}
 
-                  <h4>Atomic PRD Claims (Protected Against Silent Overwrite)</h4>
-                  {(prdData.claims || []).map((c: any) => (
-                    <div key={c.id} className="msg agent">
-                      <div className="between">
-                        <div>
-                          <strong>{c.claim_code}</strong> <span className="badge">{c.section}</span>{' '}
-                          <span className={`badge ${c.status === 'conflicted' ? 'bug' : c.status === 'locked' ? 'ok' : 'info'}`}>
-                            {c.status}
-                          </span>
+                  <div style={{ marginTop: 20 }}>
+                    <h4 className="section-heading" style={{ marginBottom: 8 }}>Atomic PRD claims</h4>
+                    <div className="divider-list">
+                      {(prdData.claims || []).map((c: any) => (
+                        <div key={c.id} className="divider-row">
+                          <div className="between">
+                            <div className="row">
+                              <strong>{c.claim_code}</strong>
+                              <span className="pill">{c.section}</span>
+                              <span className={statusPillClass(c.status)}>{c.status}</span>
+                              <span className="meta-text">Owner: {c.stakeholder_id}</span>
+                            </div>
+                            {c.status !== 'locked' && c.status !== 'superseded' && (
+                              <button className="btn" disabled={busy} onClick={() => handleLockClaim(c.id, 'locked')}>
+                                <Lock {...ICON_PROPS} /> Lock decision
+                              </button>
+                            )}
+                          </div>
+                          <div style={{ marginTop: 6 }}>{c.statement}</div>
                         </div>
-                        <div className="row">
-                          <span className="small">Owner: {c.stakeholder_id}</span>
-                          {c.status !== 'locked' && c.status !== 'superseded' && (
-                            <button className="btn" disabled={busy} onClick={() => handleLockClaim(c.id, 'locked')}>
-                              <Lock size={12} /> Lock Decision
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                      <div style={{ marginTop: 6 }}>{c.statement}</div>
+                      ))}
                     </div>
-                  ))}
+                  </div>
                 </>
               )}
-            </div>
+            </section>
           )}
 
-          {tab === 'engineering' && (
+          {tab === 'sandbox' && (
             <div className="grid-2">
-              <div className="card">
-                <h3><GitPullRequest size={16} /> Sandbox Pull Requests</h3>
-                {prs.length === 0 && <p className="small">No PRs yet. Run Scenario 1 to see an autonomous sandbox PR.</p>}
-                {prs.map((pr) => (
-                  <div key={pr.id} className="msg agent">
-                    <div className="between">
-                      <strong>PR #{pr.id}: {pr.title}</strong>
-                      <span className={`badge ${pr.status === 'approved_merged' ? 'ok' : pr.status === 'rejected' ? 'bug' : 'warn'}`}>
-                        {pr.status}
-                      </span>
+              <section className="surface-card">
+                <div className="card-title-row">
+                  <div>
+                    <h3 className="card-title">Sandbox pull requests</h3>
+                    <p className="card-subtitle">Isolated Git branches verified by pytest awaiting engineer review</p>
+                  </div>
+                </div>
+                {prs.length === 0 ? (
+                  <div className="empty-state">
+                    No sandbox pull requests opened yet. Submit “Collection bug” in Inbox to trigger an autonomous fix.
+                  </div>
+                ) : (
+                  <div className="divider-list">
+                    {prs.map((pr) => (
+                      <div key={pr.id} className="divider-row">
+                        <div className="between">
+                          <strong>PR #{pr.id} · {pr.title}</strong>
+                          <span className={statusPillClass(pr.status)}>{pr.status}</span>
+                        </div>
+                        <div className="meta-text" style={{ marginTop: 4 }}>
+                          {pr.branch_name} -&gt; {pr.base_branch}
+                        </div>
+
+                        <details className="disclosure">
+                          <summary>Inspect patch diff &amp; pytest verification</summary>
+                          <pre className="code-surface">{pr.diff_text}</pre>
+                          <pre className="code-surface">{pr.test_summary}</pre>
+                        </details>
+
+                        {pr.status === 'open_review' && (
+                          <div className="row" style={{ marginTop: 10 }}>
+                            <button
+                              className="btn btn-primary"
+                              disabled={busy}
+                              onClick={() => handlePrReview(pr.id, 'approve_merge')}
+                            >
+                              Approve &amp; merge
+                            </button>
+                            <button
+                              className="btn btn-danger-outline"
+                              disabled={busy}
+                              onClick={() => handlePrReview(pr.id, 'reject')}
+                            >
+                              Reject &amp; record feedback
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              <section className="surface-card">
+                <div className="card-title-row">
+                  <div>
+                    <h3 className="card-title">Investigations &amp; engineering tickets</h3>
+                    <p className="card-subtitle">Root-cause dossiers, failed-fix rollbacks, and tracked tasks</p>
+                  </div>
+                </div>
+
+                {investigations.length === 0 && tickets.length === 0 ? (
+                  <div className="empty-state">No investigations or tickets recorded yet.</div>
+                ) : (
+                  <>
+                    <div className="divider-list">
+                      {investigations.map((inv) => (
+                        <div key={inv.id} className="divider-row">
+                          <div className="between">
+                            <strong>Investigation #{inv.id} (Case #{inv.case_id})</strong>
+                            <span className={statusPillClass(inv.status)}>{inv.status}</span>
+                          </div>
+                          <div style={{ marginTop: 6 }}>{inv.root_cause}</div>
+                          {inv.escalation_dossier?.failing_test_output && (
+                            <details className="disclosure">
+                              <summary>Inspect escalation dossier &amp; failing test trace</summary>
+                              <pre className="code-surface">{inv.escalation_dossier.failing_test_output}</pre>
+                            </details>
+                          )}
+                        </div>
+                      ))}
                     </div>
-                    <div className="small">Branch: {pr.branch_name} -&gt; {pr.base_branch}</div>
-                    <pre className="codebox">{pr.diff_text}</pre>
-                    <pre className="codebox">{pr.test_summary}</pre>
-                    {pr.status === 'open_review' && (
-                      <div className="row">
-                        <button className="btn success" disabled={busy} onClick={() => handlePrReview(pr.id, 'approve_merge')}>
-                          Approve &amp; Merge to Main
-                        </button>
-                        <button className="btn danger" disabled={busy} onClick={() => handlePrReview(pr.id, 'reject')}>
-                          Reject &amp; Teach AI
-                        </button>
+
+                    {tickets.length > 0 && (
+                      <div style={{ marginTop: 18 }}>
+                        <h4 className="section-heading" style={{ marginBottom: 6 }}>Tracked tickets</h4>
+                        <div className="divider-list">
+                          {tickets.map((t) => (
+                            <div key={t.id} className="divider-row">
+                              <div className="between">
+                                <strong>{t.ticket_key} · {t.title}</strong>
+                                <span className={statusPillClass(t.status)}>{t.status}</span>
+                              </div>
+                              <div className="meta-text" style={{ marginTop: 4 }}>{t.description}</div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     )}
-                  </div>
-                ))}
-              </div>
-
-              <div className="card">
-                <h3><Wrench size={16} /> Investigation Dossiers &amp; Tickets</h3>
-                {investigations.map((inv) => (
-                  <div key={inv.id} className="msg agent">
-                    <div className="between">
-                      <strong>Investigation #{inv.id} (Case #{inv.case_id})</strong>
-                      <span className={`badge ${inv.status === 'escalated' ? 'bug' : 'ok'}`}>{inv.status}</span>
-                    </div>
-                    <div><strong>Root Cause:</strong> {inv.root_cause}</div>
-                    {inv.escalation_dossier?.failing_test_output && (
-                      <pre className="codebox">{inv.escalation_dossier.failing_test_output}</pre>
-                    )}
-                  </div>
-                ))}
-                <h4 style={{ marginTop: 14 }}>Tracked Tickets</h4>
-                {tickets.map((t) => (
-                  <div key={t.id} className="msg agent">
-                    <div className="between">
-                      <strong>{t.ticket_key}: {t.title}</strong>
-                      <span className={`badge ${t.status === 'blocked' ? 'bug' : t.status === 'done' ? 'ok' : 'info'}`}>{t.status}</span>
-                    </div>
-                    <div className="small">{t.description}</div>
-                  </div>
-                ))}
-              </div>
+                  </>
+                )}
+              </section>
             </div>
           )}
 
           {tab === 'knowledge' && (
             <div className="grid-2">
-              <div className="card">
-                <h3><BookOpen size={16} /> Knowledge Base (Authority Precedence)</h3>
-                <div className="row" style={{ marginBottom: 10 }}>
+              <section className="surface-card">
+                <div className="card-title-row">
+                  <div>
+                    <h3 className="card-title">Knowledge base</h3>
+                    <p className="card-subtitle">Authority-ranked policies, product docs, and learned corrections</p>
+                  </div>
+                </div>
+
+                <div className="row" style={{ marginBottom: 14 }}>
                   <input
+                    aria-label="Search knowledge base"
                     placeholder="Search policies, resolved bugs, lessons..."
                     value={kbSearch}
                     onChange={(e) => setKbSearch(e.target.value)}
                     style={{ flex: 1 }}
                   />
-                  <button className="btn primary" onClick={() => refreshAll(selectedCaseId)}>Search</button>
-                </div>
-                {knowledge.map((k) => (
-                  <div key={k.doc_key} className="msg agent">
-                    <div className="between">
-                      <strong>{k.doc_key}: {k.title}</strong>
-                      <span className={`badge ${k.status === 'deprecated' ? 'warn' : 'ok'}`}>Tier {k.authority_tier} · {k.status}</span>
-                    </div>
-                    <div style={{ marginTop: 4 }}>{k.content}</div>
-                    {k.warning && <div className="badge warn" style={{ marginTop: 6 }}>{k.warning}</div>}
-                  </div>
-                ))}
-
-                <h4 style={{ marginTop: 14 }}>Continuous Learning Lessons ({feedbackList.length})</h4>
-                {feedbackList.map((f) => (
-                  <div key={f.id} className="msg agent">
-                    <strong>{f.feedback_type}</strong> by {f.corrected_by}: {f.lesson_extracted}
-                  </div>
-                ))}
-              </div>
-
-              <div className="card">
-                <div className="between" style={{ marginBottom: 10 }}>
-                  <h3 style={{ margin: 0 }}><FlaskConical size={16} /> AI Evaluation Harness</h3>
-                  <button className="btn primary" disabled={busy} onClick={handleRunEvals}>
-                    <Play size={14} /> Run 12-Case Eval Suite
+                  <button className="btn btn-primary" onClick={() => refreshAll(selectedCaseId)}>
+                    Search
                   </button>
                 </div>
-                {telemetry && (
-                  <div className="row" style={{ marginBottom: 10 }}>
-                    <span className="badge">Total LLM Calls: {telemetry.total_calls}</span>
-                    <span className="badge">Avg Latency: {telemetry.avg_latency_ms}ms</span>
-                    <span className="badge">Cost: ${telemetry.total_cost_usd}</span>
+
+                <div className="divider-list">
+                  {knowledge.map((k) => (
+                    <div key={k.doc_key} className="divider-row">
+                      <div className="between">
+                        <strong>{k.doc_key} · {k.title}</strong>
+                        <span className={statusPillClass(k.status)}>Tier {k.authority_tier} · {k.status}</span>
+                      </div>
+                      <div style={{ marginTop: 6 }}>{k.content}</div>
+                      {k.warning && (
+                        <div className="pill pill-warning" style={{ marginTop: 6 }}>{k.warning}</div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {feedbackList.length > 0 && (
+                  <div style={{ marginTop: 18 }}>
+                    <h4 className="section-heading" style={{ marginBottom: 6 }}>
+                      Continuous learning lessons ({feedbackList.length})
+                    </h4>
+                    <div className="divider-list">
+                      {feedbackList.map((f) => (
+                        <div key={f.id} className="divider-row">
+                          <strong>{f.feedback_type}</strong> · {f.corrected_by}
+                          <div className="meta-text" style={{ marginTop: 4 }}>{f.lesson_extracted}</div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
+              </section>
+
+              <section className="surface-card">
+                <div className="card-title-row">
+                  <div>
+                    <h3 className="card-title">AI evaluation benchmark</h3>
+                    <p className="card-subtitle">Deterministic invariants, RBAC checks, and scenario assertions</p>
+                  </div>
+                  <button className="btn btn-primary" disabled={busy} onClick={handleRunEvals}>
+                    <Play {...ICON_PROPS} /> Run 12-case eval
+                  </button>
+                </div>
+
+                {telemetry && (
+                  <div className="row" style={{ marginBottom: 14 }}>
+                    <span className="pill">{telemetry.total_calls} LLM calls</span>
+                    <span className="pill">Avg {telemetry.avg_latency_ms} ms</span>
+                    <span className="pill">Total ${telemetry.total_cost_usd}</span>
+                  </div>
+                )}
+
                 {evalReport?.summary ? (
                   <>
-                    <div className="row" style={{ marginBottom: 10 }}>
-                      <span className="badge ok">Passed: {evalReport.summary.passed}/{evalReport.summary.total} ({evalReport.summary.pass_rate_pct}%)</span>
-                      <span className="badge info">Rubric: {evalReport.summary.avg_rubric_score_5}/5.0</span>
-                      <span className="badge">Duration: {evalReport.summary.total_duration_ms}ms</span>
-                    </div>
-                    {(evalReport.results || []).map((r: any) => (
-                      <div key={r.id} className="msg agent">
-                        <div className="between">
-                          <strong>{r.id}: {r.name}</strong>
-                          <span className={`badge ${r.passed ? 'ok' : 'bug'}`}>{r.passed ? 'PASS' : 'FAIL'} ({r.rubric_score}/5)</span>
-                        </div>
-                        <div className="small">{r.details} · {r.latency_ms}ms</div>
+                    <div className="subgroup">
+                      <div className="between">
+                        <strong>
+                          Passed {evalReport.summary.passed}/{evalReport.summary.total} ({evalReport.summary.pass_rate_pct}%)
+                        </strong>
+                        <span className="pill pill-success">
+                          Score {evalReport.summary.avg_rubric_score_5} / 5.0
+                        </span>
                       </div>
-                    ))}
+                      <div className="meta-text" style={{ marginTop: 4 }}>
+                        Duration: {evalReport.summary.total_duration_ms} ms · Provider: {evalReport.summary.provider}
+                      </div>
+                    </div>
+
+                    <div className="divider-list" style={{ marginTop: 8 }}>
+                      {(evalReport.results || []).map((r: any) => (
+                        <div key={r.id} className="divider-row">
+                          <div className="between">
+                            <strong>{r.id} · {r.name}</strong>
+                            <span className={statusPillClass(r.passed ? 'approved' : 'rejected')}>
+                              {r.passed ? 'PASS' : 'FAIL'} · {r.rubric_score}/5
+                            </span>
+                          </div>
+                          <div className="meta-text" style={{ marginTop: 4 }}>
+                            {r.details} · {r.latency_ms} ms
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </>
                 ) : (
-                  <p className="small">Click "Run 12-Case Eval Suite" (as Engineer or Compliance Admin) to execute benchmarks.</p>
+                  <div className="empty-state">
+                    Run the 12-case evaluation suite (as Engineer or Compliance Admin) to view benchmark results.
+                  </div>
                 )}
-              </div>
+              </section>
             </div>
           )}
         </main>
