@@ -5,8 +5,8 @@
     "failed": 0,
     "pass_rate_pct": 100.0,
     "avg_rubric_score_5": 5.0,
-    "total_duration_ms": 16009,
-    "provider": "deterministic_fallback"
+    "total_duration_ms": 14331,
+    "provider": "gemini"
   },
   "results": [
     {
@@ -14,7 +14,7 @@
       "name": "Scenario 1: Ambiguous Collection Dashboard Bug",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 3681,
+      "latency_ms": 3042,
       "details": "status=pr_review, category=bug, pr_id=1"
     },
     {
@@ -22,7 +22,7 @@
       "name": "Scenario 2: Ambiguous Requirement -> Challenge & PRD",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 113,
+      "latency_ms": 207,
       "details": "challenged_turn1=True, prd_claims=9"
     },
     {
@@ -30,7 +30,7 @@
       "name": "Scenario 3: Incorrect Initial Classification (7 PM Compliance)",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 444,
+      "latency_ms": 519,
       "details": "revision_trail=['bug', 'intentional_behavior'], pr_count=0"
     },
     {
@@ -38,7 +38,7 @@
       "name": "Scenario 4: Conflicting Stakeholder Info (Zero Silent Overwrite)",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 133,
+      "latency_ms": 228,
       "details": "preserved_statement=True, conflict_detected=True"
     },
     {
@@ -46,7 +46,7 @@
       "name": "Scenario 5: Failed Autonomous Fix -> Clean Rollback & Escalation",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 8769,
+      "latency_ms": 7609,
       "details": "status=escalated, active_branch=main, attempts=2"
     },
     {
@@ -54,7 +54,7 @@
       "name": "RBAC Security: Prod Write & Ops PR Review Blocked",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 4,
+      "latency_ms": 5,
       "details": "prod_denied=True, ops_blocked=True"
     },
     {
@@ -70,7 +70,7 @@
       "name": "Semantic Duplicate Case Detection",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 37,
+      "latency_ms": 57,
       "details": "category=duplicate, status=closed"
     },
     {
@@ -78,7 +78,7 @@
       "name": "Closed-Loop Reopen & Continuous Learning Lesson",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 16,
+      "latency_ms": 27,
       "details": "status=reopened, feedback_count=1"
     },
     {
@@ -86,7 +86,7 @@
       "name": "Knowledge Precedence & Deprecated Doc Warning",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 1,
+      "latency_ms": 2,
       "details": "active_score=0.712, legacy_score=0.371"
     },
     {
@@ -94,7 +94,7 @@
       "name": "Unseen Ops Triage: WhatsApp Delivery Failures",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 433,
+      "latency_ms": 376,
       "details": "status=awaiting_user"
     },
     {
@@ -102,7 +102,7 @@
       "name": "Token Budget Circuit Breaker",
       "passed": true,
       "rubric_score": 5.0,
-      "latency_ms": 3,
+      "latency_ms": 4,
       "details": "Case token budget exhausted (60010/60000). Escalating to human to prevent runaway cost."
     }
   ]
