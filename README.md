@@ -56,4 +56,3 @@ $env:PYTHONPATH="backend"
 - [Engineering Decision Log](docs/DECISION_LOG.md)
 - [Known Limitations & Unresolved Problems](docs/LIMITATIONS.md)
 - [Latest AI Eval Results](docs/EVAL_RESULTS.md)
-- [Demo Video Script](docs/DEMO_SCRIPT.md)
