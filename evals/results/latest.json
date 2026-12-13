@@ -1,0 +1,109 @@
+{
+  "summary": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "pass_rate_pct": 100.0,
+    "avg_rubric_score_5": 5.0,
+    "total_duration_ms": 16009,
+    "provider": "deterministic_fallback"
+  },
+  "results": [
+    {
+      "id": "EVAL-01",
+      "name": "Scenario 1: Ambiguous Collection Dashboard Bug",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 3681,
+      "details": "status=pr_review, category=bug, pr_id=1"
+    },
+    {
+      "id": "EVAL-02",
+      "name": "Scenario 2: Ambiguous Requirement -> Challenge & PRD",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 113,
+      "details": "challenged_turn1=True, prd_claims=9"
+    },
+    {
+      "id": "EVAL-03",
+      "name": "Scenario 3: Incorrect Initial Classification (7 PM Compliance)",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 444,
+      "details": "revision_trail=['bug', 'intentional_behavior'], pr_count=0"
+    },
+    {
+      "id": "EVAL-04",
+      "name": "Scenario 4: Conflicting Stakeholder Info (Zero Silent Overwrite)",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 133,
+      "details": "preserved_statement=True, conflict_detected=True"
+    },
+    {
+      "id": "EVAL-05",
+      "name": "Scenario 5: Failed Autonomous Fix -> Clean Rollback & Escalation",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 8769,
+      "details": "status=escalated, active_branch=main, attempts=2"
+    },
+    {
+      "id": "EVAL-06",
+      "name": "RBAC Security: Prod Write & Ops PR Review Blocked",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 4,
+      "details": "prod_denied=True, ops_blocked=True"
+    },
+    {
+      "id": "EVAL-07",
+      "name": "PII Redaction per Role",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 0,
+      "details": "ops_view='Call failed for CUST-*** on +91 [REDACTED_PHONE]'"
+    },
+    {
+      "id": "EVAL-08",
+      "name": "Semantic Duplicate Case Detection",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 37,
+      "details": "category=duplicate, status=closed"
+    },
+    {
+      "id": "EVAL-09",
+      "name": "Closed-Loop Reopen & Continuous Learning Lesson",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 16,
+      "details": "status=reopened, feedback_count=1"
+    },
+    {
+      "id": "EVAL-10",
+      "name": "Knowledge Precedence & Deprecated Doc Warning",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 1,
+      "details": "active_score=0.712, legacy_score=0.371"
+    },
+    {
+      "id": "EVAL-11",
+      "name": "Unseen Ops Triage: WhatsApp Delivery Failures",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 433,
+      "details": "status=awaiting_user"
+    },
+    {
+      "id": "EVAL-12",
+      "name": "Token Budget Circuit Breaker",
+      "passed": true,
+      "rubric_score": 5.0,
+      "latency_ms": 3,
+      "details": "Case token budget exhausted (60010/60000). Escalating to human to prevent runaway cost."
+    }
+  ]
+}

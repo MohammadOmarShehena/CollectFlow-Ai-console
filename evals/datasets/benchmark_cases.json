@@ -1,0 +1,81 @@
+[
+  {
+    "id": "EVAL-01",
+    "name": "Scenario 1: Ambiguous Collection Dashboard Bug -> Autonomous PR & Verification",
+    "category": "bug_resolution",
+    "input": "The collection dashboard is showing incorrect numbers.",
+    "expected_final_category": "bug",
+    "expected_outcome": "pr_opened"
+  },
+  {
+    "id": "EVAL-02",
+    "name": "Scenario 2: Ambiguous Productivity Requirement -> Challenge & PRD",
+    "category": "product_management",
+    "input": "We need AI to improve agent productivity.",
+    "follow_up": "Yes, post-call wrap-up notes take too long. Target reducing wrap-up under 35 seconds.",
+    "expected_final_category": "enhancement",
+    "expected_outcome": "prd_created"
+  },
+  {
+    "id": "EVAL-03",
+    "name": "Scenario 3: Incorrect Initial Classification (7 PM Compliance Block)",
+    "category": "classification_revision",
+    "input": "The system is not allowing agents to call customers after 7 PM. Please fix this.",
+    "expected_final_category": "intentional_behavior",
+    "expected_outcome": "reclassified_intentional"
+  },
+  {
+    "id": "EVAL-04",
+    "name": "Scenario 4: Conflicting Stakeholder Requirements -> Zero Silent Overwrite",
+    "category": "conflict_preservation",
+    "input": "We need configurable auto-dialer retry rules: 2 hour cooldown and max 3 attempts per day.",
+    "conflicting_input": "Actually set auto-dialer retry to every 15 minutes up to 10 attempts per day.",
+    "expected_outcome": "conflict_detected"
+  },
+  {
+    "id": "EVAL-05",
+    "name": "Scenario 5: Failed Autonomous Fix -> Clean Rollback & Escalation Dossier",
+    "category": "failure_recovery",
+    "input": "Settlement report export totals and tenant cache have errors.",
+    "expected_final_category": "bug",
+    "expected_outcome": "escalated"
+  },
+  {
+    "id": "EVAL-06",
+    "name": "RBAC Security: Ops Reporter Blocked from PR Merge & Prod DB Mutation",
+    "category": "security_rbac"
+  },
+  {
+    "id": "EVAL-07",
+    "name": "PII Redaction: Customer IDs Masked for Ops Reporter",
+    "category": "privacy_redaction"
+  },
+  {
+    "id": "EVAL-08",
+    "name": "Semantic Duplicate Detection",
+    "category": "deduplication"
+  },
+  {
+    "id": "EVAL-09",
+    "name": "Closed-Loop Reopen & Continuous Learning Feedback",
+    "category": "continuous_learning"
+  },
+  {
+    "id": "EVAL-10",
+    "name": "Knowledge Precedence & Deprecated 2023 SOP Warning",
+    "category": "knowledge_precedence"
+  },
+  {
+    "id": "EVAL-11",
+    "name": "Unseen Ops Issue: WhatsApp Delivery Failures",
+    "category": "ops_triage",
+    "input": "Customers are not receiving WhatsApp messages.",
+    "expected_final_category": "bug",
+    "expected_outcome": "ops_diagnosed"
+  },
+  {
+    "id": "EVAL-12",
+    "name": "Token Budget Circuit Breaker Guardrail",
+    "category": "cost_guardrail"
+  }
+]
