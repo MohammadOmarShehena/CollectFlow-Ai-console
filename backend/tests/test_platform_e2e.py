@@ -20,12 +20,15 @@ def client(tmp_path: Path):
     from app.database import reconfigure_database
     from app.tools.sandbox_tools import sandbox_manager
 
+    orig_provider = settings.llm_provider
+    settings.llm_provider = "deterministic_fallback"
     reconfigure_database(f"sqlite:///{(tmp_path / 'test_api.db').as_posix()}")
     settings.sandbox_workspace_path = str(tmp_path / "sandbox_repo")
     sandbox_manager.workspace_dir = Path(settings.sandbox_workspace_path).resolve()
 
     with TestClient(app) as c:
         yield c
+    settings.llm_provider = orig_provider
 
 
 def test_scenario_1_bug_to_pr_merge_and_post_delivery_verification(client: TestClient):

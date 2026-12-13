@@ -18,8 +18,8 @@ class Settings(BaseSettings):
     llm_provider: str = "auto"  # auto | gemini | openai | anthropic | deterministic_fallback
 
     gemini_api_key: str = ""
-    gemini_fast_model: str = "gemini-2.5-flash"
-    gemini_reasoning_model: str = "gemini-2.5-pro"
+    gemini_fast_model: str = "gemini-3.5-flash-lite"
+    gemini_reasoning_model: str = "gemini-3.5-flash"
 
     openai_api_key: str = ""
     openai_fast_model: str = "gpt-4o-mini"
