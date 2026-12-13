@@ -50,9 +50,10 @@ $env:PYTHONPATH="backend"
 .\.venv\Scripts\python evals\runner.py
 ```
 
-## Documentation
+## Documentation & Demo
+- [Demonstration Video (MP4 with Voiceover)](docs/demo_video.mp4)
 - [Architecture & Design](docs/ARCHITECTURE.md)
 - [Engineering Decision Log](docs/DECISION_LOG.md)
 - [Known Limitations & Unresolved Problems](docs/LIMITATIONS.md)
 - [Latest AI Eval Results](docs/EVAL_RESULTS.md)
-- [5-Minute Demo Video Script](docs/DEMO_SCRIPT.md)
+- [Demo Video Script](docs/DEMO_SCRIPT.md)

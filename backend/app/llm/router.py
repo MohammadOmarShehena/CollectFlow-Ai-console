@@ -126,7 +126,7 @@ class ModelRouter:
         for attempt in range(2):
             t0 = time.perf_counter()
             try:
-                raw_text, in_tok, out_tok = self._call_provider(provider, model, system_prompt, full_user)
+                raw_text, in_tok, out_tok = self._call_provider(provider, model, tier, system_prompt, full_user)
                 cleaned = _strip_code_fences(raw_text)
                 parsed = response_schema.model_validate_json(cleaned)
                 latency_ms = int((time.perf_counter() - t0) * 1000)
@@ -164,14 +164,19 @@ class ModelRouter:
         self._record_telemetry(db, case_id, operation, res, success=False, error_message=last_err)
         return parsed, res
 
-    def _call_provider(self, provider: str, model: str, system_prompt: str, user_prompt: str) -> tuple[str, int, int]:
-        timeout = httpx.Timeout(90.0)
+    def _call_provider(self, provider: str, model: str, tier: str, system_prompt: str, user_prompt: str) -> tuple[str, int, int]:
+        timeout = httpx.Timeout(45.0)
         if provider == "gemini":
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={settings.gemini_api_key}"
+            thinking_budget = 256 if tier == "fast" else 1024
             payload = {
                 "system_instruction": {"parts": [{"text": system_prompt}]},
                 "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-                "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1},
+                "generationConfig": {
+                    "responseMimeType": "application/json",
+                    "temperature": 0.1,
+                    "thinkingConfig": {"thinkingBudget": thinking_budget},
+                },
             }
             with httpx.Client(timeout=timeout) as client:
                 resp = client.post(url, json=payload)

@@ -54,9 +54,12 @@ def _isolated_session_and_sandbox(tmp_dir: Path):
     return db, reg, mgr, orig_ws, eng
 
 
-def run_all_evals() -> dict[str, Any]:
+def run_all_evals(use_deterministic: bool = True) -> dict[str, Any]:
     results: list[dict[str, Any]] = []
     t_suite_start = time.perf_counter()
+    orig_provider = settings.llm_provider
+    if use_deterministic:
+        settings.llm_provider = "deterministic_fallback"
 
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         tmp_path = Path(tmp)
@@ -75,6 +78,7 @@ def run_all_evals() -> dict[str, Any]:
             results.append(_eval_11_whatsapp_ops(db, reg))
             results.append(_eval_12_budget_guardrail(db))
         finally:
+            settings.llm_provider = orig_provider
             settings.sandbox_workspace_path = orig_ws
             db.close()
             eng.dispose()
